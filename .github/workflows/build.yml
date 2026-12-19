@@ -1,0 +1,117 @@
+name: Build PDF Reader
+
+# Runs every time you upload/change files, or by hand from the Actions tab
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ---------------- Android APK ----------------
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install packages
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+      - name: Build web app
+        run: npm run build:web
+
+      - name: Create Android project
+        run: |
+          npx cap add android
+          node scripts/patch-android.js
+
+      - name: App icon
+        run: npx capacitor-assets generate --android
+        continue-on-error: true
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Use fixed signing key (so new versions install over old ones)
+        run: |
+          mkdir -p ~/.android
+          cp keystore/debug.keystore ~/.android/debug.keystore
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: mv android/app/build/outputs/apk/debug/app-debug.apk PDF-Reader.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Reader-Android
+          path: PDF-Reader.apk
+
+  # ---------------- Windows EXE ----------------
+  windows:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --ignore-scripts
+
+      - name: Build web app
+        run: npm run build:web
+
+      - name: Build Windows installer + portable exe
+        run: npx electron-builder --win --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PDF-Reader-Windows
+          path: |
+            dist/PDF-Reader-Setup.exe
+            dist/PDF-Reader-Portable.exe
+
+  # ---------------- Publish to Releases page ----------------
+  release:
+    name: Publish release
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PDF Reader v1.0.${{ github.run_number }}
+          body: |
+            **Android (ZTE phone):** download `PDF-Reader.apk` and install it.
+            **Windows 11:** `PDF-Reader-Setup.exe` (installer) or `PDF-Reader-Portable.exe` (no install).
+          files: out/*
