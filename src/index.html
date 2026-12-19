@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1e293b">
+  <title>PDF Reader</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== Top bar ===== -->
+  <header id="topbar" class="bar">
+    <button id="btnOpen" class="btn" title="Open PDF (Ctrl+O)">
+      <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="lbl">Open</span>
+    </button>
+    <div id="title" class="title">PDF Reader</div>
+    <button id="btnSearch" class="btn icon" title="Search (Ctrl+F)" disabled>
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    </button>
+    <button id="btnNight" class="btn icon" title="Night mode">
+      <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    <button id="btnFull" class="btn icon" title="Full screen">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+  </header>
+
+  <!-- ===== Search bar ===== -->
+  <div id="searchbar" class="bar hidden">
+    <input id="searchInput" type="search" placeholder="Search text..." autocomplete="off" enterkeyhint="search">
+    <span id="searchInfo" class="info"></span>
+    <button id="searchPrev" class="btn icon" title="Previous result">
+      <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
+    </button>
+    <button id="searchNext" class="btn icon" title="Next result">
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button id="searchClose" class="btn icon" title="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <!-- ===== Viewer ===== -->
+  <main id="viewer">
+    <div id="pages"></div>
+
+    <div id="welcome">
+      <div class="logo">
+        <svg viewBox="0 0 64 64"><rect x="10" y="4" width="44" height="56" rx="6"/><path d="M20 22h24M20 32h24M20 42h14"/></svg>
+      </div>
+      <h1>PDF Reader</h1>
+      <p>Open a PDF file to start reading.</p>
+      <button id="btnOpenBig" class="big">Open PDF</button>
+      <p class="hint pc-only">or drag &amp; drop a PDF file here</p>
+      <div id="recent"></div>
+    </div>
+  </main>
+
+  <!-- ===== Bottom bar ===== -->
+  <footer id="bottombar" class="bar hidden">
+    <button id="btnPrev" class="btn icon" title="Previous page">
+      <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <div class="pagebox">
+      <input id="pageInput" type="number" min="1" value="1" inputmode="numeric">
+      <span id="pageCount">/ 0</span>
+    </div>
+    <button id="btnNext" class="btn icon" title="Next page">
+      <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <span class="sep"></span>
+    <button id="btnZoomOut" class="btn icon" title="Zoom out">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+    </button>
+    <button id="zoomLabel" class="btn zoomlbl" title="Fit to width">100%</button>
+    <button id="btnZoomIn" class="btn icon" title="Zoom in">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+    </button>
+    <button id="btnFit" class="btn icon" title="Fit width / whole page">
+      <svg viewBox="0 0 24 24"><path d="M3 12h18M3 12l4-4M3 12l4 4M21 12l-4-4M21 12l-4 4"/></svg>
+    </button>
+  </footer>
+
+  <div id="toast"></div>
+  <div id="loading" class="hidden"><div class="spinner"></div><span id="loadingText">Loading...</span></div>
+  <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+
+  <script src="lib/pdf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

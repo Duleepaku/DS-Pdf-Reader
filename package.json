@@ -1,0 +1,60 @@
+{
+  "name": "pdf-reader",
+  "version": "1.0.0",
+  "description": "Simple PDF Reader for Android and Windows",
+  "author": "Smart",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "build:web": "node scripts/build-web.js",
+    "serve": "npm run build:web && npx http-server www -p 8080",
+    "start": "npm run build:web && electron .",
+    "dist:win": "npm run build:web && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@capacitor/android": "7.4.4",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "7.4.4",
+    "@capacitor/core": "7.4.4",
+    "@capacitor/filesystem": "7.1.9",
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8",
+    "pdfjs-dist": "3.11.174"
+  },
+  "build": {
+    "appId": "com.smart.pdfreader",
+    "productName": "PDF Reader",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "www/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PDF-Reader-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "PDF-Reader-Portable.exe"
+    },
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "PDF Document",
+        "role": "Viewer"
+      }
+    ]
+  }
+}

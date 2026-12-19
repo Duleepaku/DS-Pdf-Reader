@@ -1,0 +1,8 @@
+{
+  "appId": "com.smart.pdfreader",
+  "appName": "PDF Reader",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
